@@ -263,6 +263,33 @@ def get_cloud(name):
     raise LookupError("Unable to locate cloud: {}".format(name))
 
 
+def get_cloud_types_by_name():
+    """ Returns a list of cloud/provider types
+
+    Returns:
+    Dictionary of all known clouds including newly created MAAS/Local
+    """
+    _clouds = get_clouds()
+    clouds = {}
+    for name, config in _clouds.items():
+        cloud_type = config['type']
+        clouds[name] = cloud_type
+        if cloud_type == 'lxd':
+            clouds[name] = 'localhost'
+
+    # Since MAAS is a provider type and not identified as a cloud
+    # we special case this so that selecting MAAS acts like any
+    # other cloud selection.
+    if 'maas' not in clouds:
+        clouds['maas'] = 'maas'
+
+    # vSphere is treated in the same vein as MAAS
+    if 'vsphere' not in clouds:
+        clouds['vsphere'] = 'vsphere'
+
+    return clouds
+
+
 def _do_switch(target):
     try:
         app.log.debug('calling juju switch {}'.format(target))
