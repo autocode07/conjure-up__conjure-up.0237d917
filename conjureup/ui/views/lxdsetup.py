@@ -61,6 +61,10 @@ NETWORK = OrderedDict([
 ])
 
 
+class LXDSetupViewError(Exception):
+    pass
+
+
 class LXDSetupView(WidgetWrap):
     def __init__(self, app, cb):
         self.app = app
@@ -78,6 +82,17 @@ class LXDSetupView(WidgetWrap):
             Padding.center_20(self.buttons())
         ]
         super().__init__(Filler(Pile(_pile), valign="middle"))
+
+        if not self.devices['networks'] or not self.devices['storage-pools']:
+            raise LXDSetupViewError(
+                "Could not locate any network or storage "
+                "devices to continue. Please make sure you "
+                "have at least 1 network bridge and 1 storage "
+                "pool: see `lxc network list` and "
+                "`lxc storage list`.  \n\n"
+                "Also note that the network bridge must not have "
+                "ipv6 enabled, to disable run `lxc network set "
+                "lxdbr0 ipv6.address none ipv6.nat false`")
 
     def _swap_focus(self):
         if self._w.body.focus_position == 2:
