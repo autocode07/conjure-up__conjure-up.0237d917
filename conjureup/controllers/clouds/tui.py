@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from conjureup import controllers
 from conjureup import juju
 from conjureup import utils
@@ -42,6 +44,11 @@ class CloudsController:
             sys.exit(1)
         utils.info(
             "Summoning {} to {}".format(app.argv.spell, app.argv.cloud))
+        if app.provider.cloud_type == cloud_types.LOCALHOST:
+            if not Path('/snap/bin/lxc').exists():
+                utils.error("Unable to find lxc executable, please make "
+                            "sure LXD is installed: `sudo snap install lxd`")
+                events.Shutdown.set(1)
         self.finish()
 
 _controller_class = CloudsController
